@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Layout and semantic colors used by every feature. Risk colors are never
 /// sufficient on their own: the label and icon always accompany them.

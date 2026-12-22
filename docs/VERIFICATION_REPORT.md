@@ -7,21 +7,19 @@ Implemented: onboarding/auth lifecycle/profile/privacy controls; user-selected S
 lexical URLs, voice transcripts and call descriptions; scores/evidence/recommendations;
 owned history, filters, feedback/comments, duplicate-protected internal reporting/moderation,
 in-app alerts/read state, export/delete/revoke; Android text share input; original branding;
-51 backend tests; mobile tests and integration suite; migrations, environment validation,
-container/CI definitions, project roles/skills/workflows/rules and complete docs index.
+59 backend tests, 63 Flutter tests and integration suites.
 
-Verified: backend tests (51), local migration, live HTTP journey, Flutter analyzer, Android
-API journey on emulator, seven skill manifests, rules benchmark and offline model evaluation.
-Android UI result: 4 passed on Android API 36 emulator; observed teardown failure fixed and rerun passed. Final APK: Succeeded: flutter build apk --debug, main.dart application target, 408.3s; artifacts/android/scan-shield-debug.apk.
-Dependency audit: pip-audit final pinned lock: no known vulnerabilities; machine-readable report in docs/dependency-audit.json.
+## Candidate review · 2026-12-22
 
-Packaged APK SHA-256: `AFC85E3D2E4BF2010E61E31F2118311C2460174A245293245146C77A9C283EA9`.
+**Release blocked.** See [test evidence](TESTING.md), [model evaluation](MODEL_EVALUATION.md) and the [release checklist](RELEASE_CHECKLIST.md).
 
-Partially implemented: speech adapter/recording/playback/upload requires configured model and
-device audio validation; email verification/reset needs live SMTP; optional reputation needs
-approved configuration/key; caches/share sheets/recording require expanded device validation;
-production PostgreSQL/TLS/backups/signing are prepared but not exercised here.
-Model evaluation is an old SMS spam baseline and remains disabled by default.
+Local development verification covers PostgreSQL migration, rollback, concurrent ownership boundaries, encrypted database recovery, expiry cleanup, direct TLS and trusted loopback scheme forwarding. The updated Python lock passed the dependency audit. The local STARTTLS sink accepted verification and reset messages. Local speech recognition processed one synthetic English WAV and excluded the transcript from the stored scan.
+
+The Android API 37 emulator and iOS 27 simulator each passed five integration checks after the plugin updates. Both application targets built. The Android release dry run correctly refused missing signing credentials.
+
+The Android development APK was built from the application entry point with the default emulator API endpoint. SHA-256 is `c69719587ff764f84eb339d8481727a2aa36a65a12f604430dd8a74fd1313e5d`.
+
+Physical device acceptance, live mailbox delivery, approved live reputation, Docker, hosted TLS and recovery, distribution signing and production monitoring remain open. The single-source SMS phishing experiment cannot establish performance across channels. The candidate was discarded and fraud ML stays disabled by default.
 
 Deferred: anonymous mode; OS local/push notifications (in-app alerts implemented); live calls,
 deepfakes, regional-language models, live mailbox, browser/banking/enterprise integrations,

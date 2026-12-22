@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../core/api.dart';
 import '../../core/providers.dart';
 import '../../shared/widgets.dart';
@@ -131,9 +132,8 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
     final busy = markingRead.contains(item['id']);
     return SurfaceCard(
       color: unread
-          ? Theme.of(
-              context,
-            ).colorScheme.primaryContainer.withValues(alpha: .28)
+          ? Theme.of(context).colorScheme.primaryContainer
+                .withValues(alpha: .28)
           : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

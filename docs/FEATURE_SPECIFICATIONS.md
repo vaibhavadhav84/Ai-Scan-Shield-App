@@ -28,7 +28,7 @@ Shared contract: API inputs are bounded and ownership-scoped. Mobile provides lo
 8. Security/privacy: current-user scope; no raw scan storage; no automatic URL/file execution; comments are explicitly stored.
 9. Errors: validated 4xx input/ownership/session errors; 503 missing providers; mobile retry and bounded timeouts; no invented outcomes.
 10. Dependencies: configured API; optional SMTP/speech/reputation only where applicable, see CREDENTIAL_SETUP.
-11. Verification: authentication/reset/revocation tests; SMTP/device pending; device acceptance tracked in TESTING.
+11. Verification: authentication/reset/revocation tests; local STARTTLS passed, external delivery and devices pending; device acceptance tracked in TESTING.
 12. Status: Tested within the evidence scope above.
 13. Limitations: see KNOWN_LIMITATIONS; no guarantee of detection accuracy, identity validation or automatic monitoring.
 
@@ -43,8 +43,8 @@ Shared contract: API inputs are bounded and ownership-scoped. Mobile provides lo
 8. Security/privacy: current-user scope; no raw scan storage; no automatic URL/file execution; comments are explicitly stored.
 9. Errors: validated 4xx input/ownership/session errors; 503 missing providers; mobile retry and bounded timeouts; no invented outcomes.
 10. Dependencies: configured API; optional SMTP/speech/reputation only where applicable, see CREDENTIAL_SETUP.
-11. Verification: summary API; widget/device pending; device acceptance tracked in TESTING.
-12. Status: Implemented within the evidence scope above.
+11. Verification: summary API and home widget tests passed, physical device pending; device acceptance tracked in TESTING.
+12. Status: Tested within the evidence scope above.
 13. Limitations: see KNOWN_LIMITATIONS; no guarantee of detection accuracy, identity validation or automatic monitoring.
 
 ## SMS/text
@@ -103,8 +103,8 @@ Shared contract: API inputs are bounded and ownership-scoped. Mobile provides lo
 8. Security/privacy: current-user scope; no raw scan storage; no automatic URL/file execution; comments are explicitly stored.
 9. Errors: validated 4xx input/ownership/session errors; 503 missing providers; mobile retry and bounded timeouts; no invented outcomes.
 10. Dependencies: configured API; optional SMTP/speech/reputation only where applicable, see CREDENTIAL_SETUP.
-11. Verification: invalid/missing-provider/mock-transcript tests; local model not provided; device acceptance tracked in TESTING.
-12. Status: Blocked within the evidence scope above.
+11. Verification: Synthetic local WAV, mocked recorder transitions, invalid audio and missing configuration tested. Physical microphone acceptance pending.
+12. Status: Tested within the evidence scope above.
 13. Limitations: see KNOWN_LIMITATIONS; no guarantee of detection accuracy, identity validation or automatic monitoring.
 
 ## Call details

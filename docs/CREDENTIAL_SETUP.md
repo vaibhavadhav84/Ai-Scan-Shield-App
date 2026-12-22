@@ -13,9 +13,17 @@ Never put a backend key into Flutter or paste production secrets into chat.
 
 Google Safe Browsing usage restrictions: https://developers.google.com/safe-browsing/v4/usage-limits
 It is for noncommercial use; commercial deployment requires a separate approved Web Risk adapter.
-No live provider credentials, push service, cloud account or managed auth were selected/tested.
+No external credentials or live reputation or email accounts were used. Local STARTTLS and speech checks are documented in TESTING.md.
 SMTP has no selected vendor; choose one and confirm sending limits, regional processing and cost
 before enabling. Development registration returns a clearly marked verification token. Password
 reset is unavailable without email delivery and never leaks a reset token to the requester.
 
 Google Safe Browsing also requires REPUTATION_NONCOMMERCIAL_USE=true, and each URL request must explicitly set allow_external_reputation=true after user consent. Internal destinations are never sent.
+
+## Local speech check on macOS · 2026-12-22
+
+The ignored workspace directory `tmp/provider-check/whisper/` contains [Systran faster-whisper tiny.en](https://huggingface.co/Systran/faster-whisper-tiny.en) at revision `0d3d19a32d3338f10357c0889762bd8d64bbdeba` (MIT). The four files were checked against publisher metadata. The ignored `backend/.env` points to this local directory. No speech weights or audio are included in Git or the container.
+
+For a fresh environment install the backend lock, then `python -m pip install -c backend/requirements.lock 'backend[voice]'` from the repository root. Put the absolute model directory in `SPEECH_MODEL_PATH` and start the API from backend. Use offline inference. The synthetic fixture was generated with `say -v Samantha -o example.aiff "Please send your password immediately or your bank account will be blocked."` then `afconvert -f WAVE -d LEI16@16000 -c 1 example.aiff example.wav`. Submit it through the authenticated voice endpoint. Check the immediate transcript and confirm that retrieving the saved scan omits it.
+
+The local mail test used a loopback-only in-memory STARTTLS sink with a temporary certificate. It did not configure persistent delivery. Keep external reputation disabled until the project owner confirms eligible use and provisions the appropriate provider.

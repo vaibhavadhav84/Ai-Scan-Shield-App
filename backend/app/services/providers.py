@@ -31,7 +31,14 @@ def reputation(url):
         )
         response.raise_for_status()
         data = response.json()
-        return {"status": "available", "listed": bool(data.get("matches"))}
+        if not isinstance(data, dict) or (data and "matches" not in data):
+            return {"status": "unavailable", "listed": None}
+        matches = data.get("matches", [])
+        if not isinstance(matches, list) or not all(
+            isinstance(match, dict) and match.get("threatType") for match in matches
+        ):
+            return {"status": "unavailable", "listed": None}
+        return {"status": "available", "listed": bool(matches)}
     except (httpx.HTTPError, ValueError):
         return {"status": "unavailable", "listed": None}
 

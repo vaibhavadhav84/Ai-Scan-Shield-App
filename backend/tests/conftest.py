@@ -11,6 +11,12 @@ os.environ["DATABASE_URL"] = f"sqlite:///{database_path.as_posix()}"
 os.environ["AUTH_RATE_LIMIT"] = "1000"
 os.environ["RATE_LIMIT"] = "1000"
 os.environ["MODEL_PATH"] = ""
+# Never inherit local provider credentials or contact a real service in unit tests.
+os.environ["SPEECH_MODEL_PATH"] = ""
+os.environ["REPUTATION_PROVIDER"] = "disabled"
+os.environ["REPUTATION_API_KEY"] = ""
+for key in ("SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "MAIL_FROM"):
+    os.environ[key] = ""
 
 from app.core.database import Base, engine  # noqa: E402
 from app.main import app  # noqa: E402

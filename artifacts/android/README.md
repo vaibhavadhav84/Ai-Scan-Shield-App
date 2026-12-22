@@ -15,4 +15,4 @@ Debug signing and cleartext traffic are for local development. Store distributio
 The final artifact digest and observed checks are recorded in `docs/VERIFICATION_REPORT.md`.
 
 Final application APK SHA-256:
-`AFC85E3D2E4BF2010E61E31F2118311C2460174A245293245146C77A9C283EA9`.
+`c69719587ff764f84eb339d8481727a2aa36a65a12f604430dd8a74fd1313e5d`.

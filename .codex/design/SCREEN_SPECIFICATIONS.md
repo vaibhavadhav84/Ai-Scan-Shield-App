@@ -8,7 +8,7 @@
 | /scan SMS | Channel selector, focused multiline input, paste/clear, count, consent/privacy, actual submit state |
 | /scan email | Optional metadata separated from required body, .eml import and filename-only attachment limitation |
 | /scan URL | Nonclickable domain preview, valid full URL, explicit optional provider consent, no auto navigation |
-| /scan voice | Permission explanation, real elapsed time and record/stop/play/delete/upload, transcript alternative |
+| /scan voice | Permission explanation, real elapsed time and record/stop/play/delete/upload, transcript alternative. Opening Help stops recording and prevents a pending permission grant from starting it |
 | /scan call | Description plus optional number; no caller identity claim |
 | /result/:id | Compact score band, real recommendation, evidence, other precautions, provider/limits, feedback/report/export/delete |
 | /history | Search/filter controls in scrollable layout, metadata rows, clear confirmation, pagination, empty/offline states |
@@ -18,4 +18,4 @@
 | /help | Readable accordion guidance, permissions/privacy/terms/provider limits and scam education |
 | Initialization error | Branded recoverable storage-error state and retry |
 
-Provider-dependent voice/SMTP/reputation remain unverified; redesign does not change feature availability.
+Synthetic speech and local STARTTLS passed. Physical recording, external delivery and live reputation remain pending.

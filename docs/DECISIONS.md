@@ -13,3 +13,9 @@ Scoring deduplicates rule codes and takes max(rule score, optional model contrib
 adding correlated signals. Boundaries 30/70 match source and are configurable.
 Original vector logo avoids copied branding. .codex role files are documented contracts;
 AGENTS.md is runtime instruction entry point. No invented agent configuration or launch claims.
+
+## 2026-12-22
+
+Flutter 3.50.3 flagged 16 Material imports. The client now uses material_ui, built-in Kotlin with AGP 9.3.1 and Gradle 9.5.0, and Swift Package Manager with iOS 15 minimum. The updated picker can return a URI without a known size. Restrict the source before reading and enforce the actual byte limit while streaming.
+
+SciPy 1.17.1 replaced 1.15.3 after a native library loading failure on macOS arm64. Recheck Windows before distribution. Pin optional faster-whisper 1.2.1 with PyAV 16.1.0 because PyAV 19.1.0 rejected the decoder's metadata_errors argument in the synthetic voice check.

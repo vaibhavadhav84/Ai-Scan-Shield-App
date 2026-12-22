@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../../shared/widgets.dart';
 
 class HelpScreen extends StatelessWidget {
@@ -35,8 +36,7 @@ class HelpScreen extends StatelessWidget {
       children: [
         const PageHeading(
           title: 'A clearer next step',
-          subtitle:
-              'Understand your results, protect your privacy and stay in control.',
+          subtitle: 'Understand your results, protect your privacy and stay in control.',
           eyebrow: 'SCAN SHIELD GUIDE',
         ),
         const Notice(

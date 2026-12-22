@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../core/api.dart';
 import '../../core/providers.dart';
 import '../../shared/widgets.dart';
@@ -94,9 +95,9 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     CircleAvatar(
-                      backgroundColor: Theme.of(
-                        context,
-                      ).colorScheme.primaryContainer,
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .primaryContainer,
                       child: Icon(
                         Icons.person_outline,
                         color: Theme.of(context).colorScheme.onPrimaryContainer,
@@ -352,8 +353,7 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
                   title: 'Delete account permanently?',
                   label: 'Password',
                   secret: true,
-                  explanation:
-                      'Your account, scan history, feedback, reports and alerts will be deleted. This cannot be undone. Enter your password to confirm.',
+                  explanation: 'Your account, scan history, feedback, reports and alerts will be deleted. This cannot be undone. Enter your password to confirm.',
                 );
                 if (secret == null) return;
                 await api.request(

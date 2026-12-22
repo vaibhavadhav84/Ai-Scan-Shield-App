@@ -1,6 +1,6 @@
 # Deployment procedures
 This is a development candidate; see RELEASE_CHECKLIST before public deployment.
-Docker is not installed here, so container/PostgreSQL startup has not been locally verified.
+Local PostgreSQL migration and restore passed outside Docker. Compose startup remains unverified.
 
 Local container setup: install Docker, copy .env.example to root .env, set a random
 POSTGRES_PASSWORD, keep ENVIRONMENT=development, then `docker compose up --build -d`.

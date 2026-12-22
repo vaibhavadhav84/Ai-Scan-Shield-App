@@ -52,3 +52,7 @@ Physical devices, iOS/macOS, live SMTP/reputation/speech providers, TalkBack and
 acceptance work. Semantic and contrast tests alone do not establish complete assistive-technology support.
 No golden-image baseline existed before this change; captures support visual review, not an established
 pixel-diff regression claim.
+
+## Interaction review · 2026-12-22
+
+ApiPanel now assigns the retry request in a synchronous state update. The voice scanner stops playback before recording only when a previous clip exists. The test fixture supplies a temporary directory and verifies that permission was requested before Help opens. The final suite passed all 63 local Flutter tests, including three bounded file selection checks. Four UI checks passed on each virtual platform. Native microphone and physical-device visual checks remain pending.
