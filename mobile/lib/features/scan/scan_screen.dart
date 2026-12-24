@@ -1,16 +1,18 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
+
 import '../../core/api.dart';
+import '../../core/scan_upload.dart';
 import '../../core/providers.dart';
 import '../../shared/widgets.dart';
 
@@ -194,26 +196,19 @@ class _ScanState extends ConsumerState<ScanScreen> with WidgetsBindingObserver {
             filename: 'recording.wav',
           );
         } else {
-          final picked = await FilePicker.platform.pickFiles(
+          final picked = await FilePicker.pickFiles(
             type: FileType.custom,
             allowedExtensions: [audio ? 'wav' : 'eml'],
-            withData: kIsWeb,
           );
-          if (picked == null) return;
-          final selected = picked.files.single;
-          final max = audio ? 10 * 1024 * 1024 : 512 * 1024;
-          if (selected.size > max) {
-            throw StateError('File too large');
-          }
-          file = selected.path != null && !kIsWeb
-              ? await MultipartFile.fromFile(
-                  selected.path!,
-                  filename: selected.name,
-                )
-              : MultipartFile.fromBytes(
-                  selected.bytes!,
-                  filename: selected.name,
-                );
+          if (picked.isEmpty) return;
+          final selected = picked.single;
+          file = MultipartFile.fromBytes(
+            await readScanUpload(
+              selected,
+              audio ? 10 * 1024 * 1024 : 512 * 1024,
+            ),
+            filename: selected.name,
+          );
         }
         if (mounted) setState(() => uploading = true);
         result = Map<String, dynamic>.from(
@@ -281,7 +276,7 @@ class _ScanState extends ConsumerState<ScanScreen> with WidgetsBindingObserver {
           });
         }
       } else {
-        await player.stop();
+        if (audioPath != null) await player.stop();
         if (!mounted) return;
         final agreed = await confirm(
           context,
@@ -293,8 +288,7 @@ class _ScanState extends ConsumerState<ScanScreen> with WidgetsBindingObserver {
         if (!await recorder.hasPermission()) {
           if (mounted) {
             setState(
-              () => error =
-                  'Microphone permission denied. Paste a transcript or update device settings.',
+              () => error = 'Microphone permission denied. Paste a transcript or update device settings.',
             );
           }
           return;
@@ -511,8 +505,7 @@ class _ScanState extends ConsumerState<ScanScreen> with WidgetsBindingObserver {
       const PageHeading(
         eyebrow: 'NEW SCAN',
         title: 'Check before you act',
-        subtitle:
-            'Choose what you received. We’ll explain the signals to help you decide what to do next.',
+        subtitle: 'Choose what you received. We’ll explain the signals to help you decide what to do next.',
       ),
       Wrap(
         spacing: ShieldSpace.sm,
@@ -665,7 +658,7 @@ class _ScanState extends ConsumerState<ScanScreen> with WidgetsBindingObserver {
                 : (v) => setState(() => useReputation = v!),
             title: const Text('Include external reputation check'),
             subtitle: const Text(
-              'Optional. If configured, send this URL to Google Safe Browsing. Its results can miss threats or flag safe links.',
+              'Optional. Send the URL, including query parameters, to Google Safe Browsing or Google Web Risk if configured. Results can miss threats or flag safe links.',
             ),
           ),
         ),

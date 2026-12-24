@@ -69,7 +69,11 @@ def url_indicators(value):
                 "Destination is private, loopback, reserved or link-local. It was not fetched.",
             )
     except ValueError:
-        if host == "localhost" or host.endswith((".localhost", ".local", ".internal")):
+        if (
+            "." not in host
+            or host.endswith((".localhost", ".local", ".internal", ".lan", ".home.arpa"))
+            or re.fullmatch(r"(?:0x[0-9a-f]+|[0-9]+)(?:\.(?:0x[0-9a-f]+|[0-9]+))+", host)
+        ):
             add("url_private", "Internal destination", 65, "Local hostname; not fetched.")
     if "xn--" in host:
         add(

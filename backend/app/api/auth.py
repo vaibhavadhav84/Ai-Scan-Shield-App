@@ -123,15 +123,24 @@ def revoke(user=Depends(current_user), db=Depends(get_db)):
     return {"message": "All sessions revoked"}
 
 
+def request_delivery(db, user, purpose):
+    # An SMTP failure must not reveal which email addresses are registered.
+    try:
+        action(db, user, purpose)
+    except HTTPException as error:
+        if error.status_code != 503:
+            raise
+
+
 @router.post("/verification/request")
 def verification_request(body: EmailRequest, db=Depends(get_db)):
     throttle_account(db, str(body.email), "verification")
     user = db.scalar(select(User).where(User.email == str(body.email).lower()))
-    if user and not user.verified:
-        action(db, user, "verify")
+    if user and not user.verified and settings().smtp_host:
+        request_delivery(db, user, "verify")
     return {
-        "message": "If eligible, verification instructions will be sent. "
-        "In development use the registration token or local admin command."
+        "message": "If eligible, check your inbox for verification instructions. "
+        "If no email arrives, try again later."
     }
 
 
@@ -161,9 +170,10 @@ def reset_request(body: EmailRequest, db=Depends(get_db)):
     user = db.scalar(select(User).where(User.email == str(body.email).lower()))
     # Never expose a reset token to an unauthenticated request, including development mode.
     if user and settings().smtp_host:
-        action(db, user, "reset")
+        request_delivery(db, user, "reset")
     return {
-        "message": "If eligible and email delivery is configured, reset instructions will be sent."
+        "message": "If eligible, check your inbox for reset instructions. "
+        "If no email arrives, try again later."
     }
 
 

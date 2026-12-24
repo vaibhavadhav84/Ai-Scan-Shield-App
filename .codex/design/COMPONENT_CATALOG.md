@@ -17,4 +17,4 @@ NavigationBar, Dialog/BottomSheet and SnackBar are theme variants rather than du
 | ProcessingPanel | actual upload bytes or indeterminate request; no invented stages |
 | SettingsRow | grouped title/subtitle/icon/action with disabled state |
 | AdaptiveActions | wrapping controls for small screens and text scaling |
-| ApiPanel | one future per identity, retry, loading and error; explicit key refresh |
+| ApiPanel | one future per identity, retry replaces the failed request and restores loading; explicit key refresh |

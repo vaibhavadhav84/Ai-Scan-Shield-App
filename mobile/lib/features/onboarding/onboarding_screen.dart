@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../core/providers.dart';
 import '../../shared/widgets.dart';
 
@@ -59,26 +60,22 @@ class OnboardingScreen extends ConsumerWidget {
         const PageHeading(
           title: 'A moment to check.\nA safer next step.',
           eyebrow: 'WELCOME TO SCAN SHIELD',
-          subtitle:
-              'Make sense of suspicious messages, emails, links and voice transcripts.',
+          subtitle: 'Make sense of suspicious messages, emails, links and voice transcripts.',
         ),
         const _IntroPoint(
           icon: Icons.touch_app_outlined,
           title: 'Choose what to check',
-          body:
-              'Paste text, share a link or submit a recording. Your inbox and calls are never monitored.',
+          body: 'Paste text, share a link or submit a recording. Your inbox and calls are never monitored.',
         ),
         const _IntroPoint(
           icon: Icons.fact_check_outlined,
           title: 'Understand the warning signs',
-          body:
-              'See a risk score, the evidence behind it and practical next steps. A low score cannot guarantee safety.',
+          body: 'See a risk score, the evidence behind it and practical next steps. A low score cannot guarantee safety.',
         ),
         const _IntroPoint(
           icon: Icons.lock_outline_rounded,
           title: 'Keep control of your data',
-          body:
-              'Submitted content goes to your backend for analysis. Raw messages are not saved in history; temporary audio is deleted after processing.',
+          body: 'Submitted content goes to your backend for analysis. Raw messages are not saved in history; temporary audio is deleted after processing.',
         ),
         BusyButton(
           label: 'Get started',

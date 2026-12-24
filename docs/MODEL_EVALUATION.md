@@ -1,3 +1,16 @@
+# SMS phishing experiment · 2026-12-22
+
+The existing TF-IDF and logistic regression pipeline trained a temporary candidate on [Mishra and Soni, Mendeley Data v1 (2022)](https://doi.org/10.17632/f45bkkt8pr.1), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Case-normalized labels yielded 4,844 ham and 638 smishing messages. We excluded all 489 generic spam messages. Template deduplication left 5,293 messages. The stratified split used seed 42 and assigned 3,705 examples to training, 794 to validation and 794 to testing.
+
+| Actual label | Predicted ham | Predicted smishing |
+|---|---:|---:|
+| Ham | 723 | 2 |
+| Smishing | 2 | 67 |
+
+Precision, recall and F1 each reached 0.971 on this test split. Only 69 positives were tested. Random splitting within one source can reward collection artifacts and related campaign wording. Excluding generic spam leaves an important false-positive case unmeasured. These results apply only to the temporary classifier. The shipped rules engine, combined risk score, existing spam model and other channels were outside this evaluation.
+
+To reproduce, obtain `Dataset_5971.zip` from the linked version and run `python ml/training/evaluate_smishing.py /path/to/Dataset_5971.zip` from the repository root. The script checks the publisher digest, reads only the CSV, discards temporary training files and emits [aggregate results](../ml/evaluation/smishing-report.json). No candidate was enabled. Before deployment, evaluate on independent recent campaigns, representative legitimate and spam traffic, languages and channels. Assess calibration and false-positive costs separately.
+
 # Executed offline baseline evaluation
 Executed on 2026-10-10 using Python 3.12.14, scikit-learn 1.6.1.
 Dataset: licensed SMS Spam Collection; label 1 means spam, not independently verified fraud.

@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:typed_data';
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../core/api.dart';
 import '../../core/providers.dart';
 import '../../shared/widgets.dart';
@@ -248,6 +250,7 @@ class _ResultState extends ConsumerState<ResultScreen> {
           ? 'Completed · possible threat match'
           : 'Completed · no known-threat match; safety is not guaranteed',
     'not_consented' => 'Not checked · permission was not given',
+    'rate_limited' => 'Unavailable · provider request limit reached',
     'unconfigured' => 'Unavailable · provider is not configured',
     'unavailable' => 'Unavailable · provider did not complete this check',
     'internal_destination_skipped' =>

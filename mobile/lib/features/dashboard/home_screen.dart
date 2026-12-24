@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../core/providers.dart';
 import '../../shared/widgets.dart';
 
@@ -58,16 +59,14 @@ class _HomeState extends ConsumerState<HomeScreen> {
                 const SizedBox(height: 20),
                 Text(
                   'Something feels off?',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: ShieldPalette.heroText,
-                  ),
+                  style: Theme.of(context).textTheme.headlineSmall
+                      ?.copyWith(color: ShieldPalette.heroText),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   'Check a message or link before you respond, pay or share details.',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: ShieldPalette.heroMuted,
-                  ),
+                  style: Theme.of(context).textTheme.bodyLarge
+                      ?.copyWith(color: ShieldPalette.heroMuted),
                 ),
                 const SizedBox(height: 24),
                 FilledButton.icon(
@@ -82,9 +81,8 @@ class _HomeState extends ConsumerState<HomeScreen> {
                 const SizedBox(height: 16),
                 Text(
                   'Only what you choose to share.',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: ShieldPalette.heroMuted,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: ShieldPalette.heroMuted),
                 ),
               ],
             ),
@@ -138,8 +136,7 @@ class _HomeState extends ConsumerState<HomeScreen> {
             EmptyState(
               icon: Icons.history_rounded,
               title: 'Your first check starts here',
-              body:
-                  'Results you save will appear here, with the guidance behind each score.',
+              body: 'Results you save will appear here, with the guidance behind each score.',
               actionLabel: 'Check a message',
               onAction: () => context.go('/scan?channel=sms'),
             ),

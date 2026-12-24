@@ -11,3 +11,8 @@ ml/artifacts
 **/*.egg-info
 **/.pytest_cache
 **/.ruff_cache
+
+**/.env
+**/.env.*
+**/*.pem
+**/*.key

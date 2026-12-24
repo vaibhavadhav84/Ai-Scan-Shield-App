@@ -32,3 +32,6 @@ service-account*.json
 .idea/
 .vscode/
 artifacts/android/*.apk
+
+mobile/android/build/
+mobile/android/.kotlin/

@@ -1,13 +1,20 @@
 # Release checklist
-- [x] Final Flutter analyzer, Android API journey, four Android UI tests and application debug APK verified; Windows/Chrome runner limits documented
-- [ ] Real device end-to-end journeys, recording, secure storage, export and accessibility
-- [ ] PostgreSQL upgrade/downgrade/concurrency and account isolation
+- [x] Analyzer, 63 Flutter tests, Android debug APK, iOS simulator build and five integration checks per virtual platform passed
+- [x] Physical Android client journey, secure storage recovery, share import, WAV scan and export chooser
+- [x] Manual passes confirmed by user for physical iPhone, microphone submission and native email picker
+- [ ] Retest startup cleanup after force-stop on device, interruption handling and accessibility
+- [x] Local PostgreSQL upgrade, downgrade, two concurrent accounts and cross-user read/delete denial
+- [ ] Production database migration rehearsal and load validation
 - [ ] HTTPS proxy configuration, trusted forwarding and redacted gateway logs
-- [ ] SMTP verification/reset receipt and credential rotation
-- [ ] Optional speech/reputation configured, consented, quota/failure verified
-- [x] Pinned Python dependency audit found no known vulnerabilities on 2026-10-10; re-audit before release
+- [x] Local SMTP receipt, token replay rejection, mocked implicit TLS and quota fallback
+- [x] Gmail SMTP accepted verification and password reset messages over STARTTLS
+- [ ] Confirm recipient delivery and rotate test credentials
+- [x] Local synthetic voice transcription and transcript exclusion
+- [ ] Approved live reputation quota/failure handling
+- [x] Pinned Python dependency audit found no known vulnerabilities on 2026-12-22. Repeat before deployment
 - [ ] Representative fraud dataset evaluation and calibration before accuracy claims
-- [ ] Hourly retention, encrypted backup restoration and deletion reconciliation
+- [x] Local encrypted PostgreSQL restore and manual retention purge
+- [ ] Scheduled retention, off-site recovery and deletion reconciliation
 - [ ] Owner-approved privacy, terms, contact channel and recording obligations
 - [ ] Android release signing / iOS provisioning and store requirements
 - [ ] Load, latency, availability monitoring and incident procedures

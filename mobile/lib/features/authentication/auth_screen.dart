@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../core/api.dart';
 import '../../core/providers.dart';
 import '../../shared/widgets.dart';
@@ -211,9 +212,8 @@ class _AuthState extends ConsumerState<AuthScreen> {
                                 (value == null || value.trim().isEmpty)
                             ? null
                             : value != null &&
-                                  RegExp(
-                                    r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
-                                  ).hasMatch(value.trim())
+                                  RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+                                      .hasMatch(value.trim())
                             ? null
                             : 'Enter a valid email address.',
                       ),
@@ -329,9 +329,8 @@ class _AuthState extends ConsumerState<AuthScreen> {
               onPressed: busy
                   ? null
                   : () {
-                      if (!RegExp(
-                        r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
-                      ).hasMatch(email.text.trim())) {
+                      if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+                          .hasMatch(email.text.trim())) {
                         setState(() {
                           message =
                               'Enter your email above to request a new code.';

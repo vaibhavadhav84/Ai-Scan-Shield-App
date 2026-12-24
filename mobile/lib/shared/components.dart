@@ -1,14 +1,17 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+
 import '../core/api.dart';
 import 'design.dart';
 export 'design.dart';
 
 Color riskColor(String level) =>
     RiskTone.forLevel(level, Brightness.light).foreground;
-String timestamp(dynamic seconds) => DateTime.fromMillisecondsSinceEpoch(
-  ((seconds as num) * 1000).round(),
-).toLocal().toString().substring(0, 16);
+String timestamp(dynamic seconds) =>
+    DateTime.fromMillisecondsSinceEpoch(((seconds as num) * 1000).round())
+        .toLocal()
+        .toString()
+        .substring(0, 16);
 
 class Brand extends StatelessWidget {
   const Brand({super.key, this.large = false});
@@ -127,9 +130,8 @@ class PageHeading extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           subtitle!,
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          style: Theme.of(context).textTheme.bodyLarge
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       ],
     ],
@@ -217,9 +219,8 @@ class Notice extends StatelessWidget {
             Expanded(
               child: Text(
                 text,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(color: fg),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: fg),
               ),
             ),
           ],
@@ -327,9 +328,8 @@ class RiskBadge extends StatelessWidget {
             Flexible(
               child: Text(
                 level,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelMedium?.copyWith(color: tone.foreground),
+                style: Theme.of(context).textTheme.labelMedium
+                    ?.copyWith(color: tone.foreground),
               ),
             ),
           ],
@@ -630,9 +630,7 @@ class ProcessingPanel extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            uploading
-                ? '${(uploadProgress! * 100).round()}% uploaded'
-                : 'Waiting for the analysis service. Your result will appear when it is ready.',
+            uploading ? '${(uploadProgress! * 100).round()}% uploaded' : 'Waiting for the analysis service. Your result will appear when it is ready.',
           ),
         ],
       ),
@@ -692,9 +690,12 @@ class _ApiPanelState extends State<ApiPanel> {
             title: 'Couldn’t load this information',
             body: errorMessage(snap.error!),
             actionLabel: 'Retry',
-            onAction: () => setState(() {
-              data = widget.load();
-            }),
+            onAction: () {
+              final request = widget.load();
+              setState(() {
+                data = request;
+              });
+            },
           ),
         );
       }

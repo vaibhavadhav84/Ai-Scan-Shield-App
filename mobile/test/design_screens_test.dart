@@ -1,5 +1,6 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +18,7 @@ import 'package:scan_shield/features/reports/reports_screen.dart';
 import 'package:scan_shield/features/results/result_screen.dart';
 import 'package:scan_shield/features/scan/scan_screen.dart';
 import 'package:scan_shield/shared/widgets.dart';
+
 import 'support/design_fixtures.dart';
 
 void main() => registerDesignTests();
@@ -217,7 +219,7 @@ void registerDesignTests({DesignCapture? capture}) {
       ),
     );
     await settleDesign(tester);
-    await tapDesign(tester, find.byTooltip('Scan'));
+    await tapDesign(tester, find.widgetWithText(NavigationDestination, 'Scan'));
     final input = find.byKey(const ValueKey('scan-input-sms'));
     await tester.enterText(input, 'Draft survives navigation');
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);
@@ -228,8 +230,11 @@ void registerDesignTests({DesignCapture? capture}) {
     tester.view.resetViewInsets();
     FocusManager.instance.primaryFocus?.unfocus();
     await settleDesign(tester);
-    await tapDesign(tester, find.byTooltip('History'));
-    await tapDesign(tester, find.byTooltip('Scan'));
+    await tapDesign(
+      tester,
+      find.widgetWithText(NavigationDestination, 'History'),
+    );
+    await tapDesign(tester, find.widgetWithText(NavigationDestination, 'Scan'));
     expect(
       tester.widget<TextField>(input).controller!.text,
       'Draft survives navigation',
@@ -241,14 +246,19 @@ void registerDesignTests({DesignCapture? capture}) {
     'microphone permission resolving behind Help cannot start recording',
     (tester) async {
       final permission = Completer<bool>();
+      var permissionRequested = false;
       var starts = 0;
       installDesignPlatformFakes(
-        microphonePermission: () => permission.future,
+        microphonePermission: () {
+          permissionRequested = true;
+          return permission.future;
+        },
         onRecordingStart: () => starts++,
       );
       await mountDesign(tester, const ScanScreen(initialChannel: 'voice'));
       await tapDesign(tester, find.text('Record with consent'));
       await tapDesign(tester, find.text('Confirm'));
+      expect(permissionRequested, isTrue);
       final router = GoRouter.of(tester.element(find.byType(ScanScreen)));
       router.push('/help');
       await settleDesign(tester);
@@ -426,6 +436,21 @@ void registerDesignTests({DesignCapture? capture}) {
           .text,
       'Text draft',
     );
+  });
+
+  testWidgets('reputation quota does not imply a clean result', (tester) async {
+    final scan = designScan(risk: 'Safe');
+    scan['reputation'] = {'status': 'rate_limited', 'listed': null};
+    await mountDesign(
+      tester,
+      ResultScreen(id: scan['id'], result: scan),
+      scaffold: false,
+    );
+    expect(
+      find.text('Unavailable · provider request limit reached'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('no known-threat match'), findsNothing);
   });
 
   for (final risk in ['Safe', 'Suspicious', 'High Risk']) {

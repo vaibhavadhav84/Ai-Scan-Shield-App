@@ -1,5 +1,6 @@
 // Explicit, deterministic test fixtures. Never imported by production code.
 import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,11 +23,9 @@ Json designScan({
     'score': score,
     'risk_level': risk,
     'summary': switch (risk) {
-      'Safe' =>
-        'Few supported risk indicators were found. This does not guarantee safety.',
+      'Safe' => 'Few supported risk indicators were found. This does not guarantee safety.',
       'Suspicious' => 'Some indicators deserve a closer look before you act.',
-      _ =>
-        'The request combines pressure with a request for sensitive information.',
+      _ => 'The request combines pressure with a request for sensitive information.',
     },
     'recommendations': [
       risk == 'Safe'
@@ -34,8 +33,7 @@ Json designScan({
           : 'Pause and contact the sender through a trusted channel.',
       'Keep passwords and one-time codes private.',
     ],
-    'score_explanation':
-        'This score combines supported indicators. It is not a probability of fraud.',
+    'score_explanation': 'This score combines supported indicators. It is not a probability of fraud.',
     'indicators': risk == 'Safe'
         ? <Json>[]
         : <Json>[
@@ -242,6 +240,12 @@ void installDesignPlatformFakes({
     MethodChannel(channel),
     (_) async => null,
   );
+  if (microphonePermission != null) {
+    messenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (call) async => call.method == 'getTemporaryDirectory' ? '/tmp' : null,
+    );
+  }
   emptyEvents('xyz.luan/audioplayers.global/events');
   messenger.setMockMethodCallHandler(
     const MethodChannel('xyz.luan/audioplayers.global'),

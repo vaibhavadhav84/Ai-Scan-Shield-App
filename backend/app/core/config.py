@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import model_validator
+from pydantic import EmailStr, Field, TypeAdapter, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -16,14 +16,15 @@ class Settings(BaseSettings):
     safe_threshold: int = 30
     high_threshold: int = 70
     smtp_host: str = ""
-    smtp_port: int = 587
+    smtp_port: int = Field(default=587, ge=1, le=65535)
     smtp_user: str = ""
-    smtp_password: str = ""
+    smtp_password: str = Field(default="", repr=False)
     mail_from: str = ""
+    mail_from_name: str = Field(default="", max_length=100, pattern=r"^[^\r\n]*$")
     model_path: str = ""
     speech_model_path: str = ""
     reputation_provider: str = "disabled"
-    reputation_api_key: str = ""
+    reputation_api_key: str = Field(default="", repr=False)
     reputation_noncommercial_use: bool = False
     max_audio_bytes: int = 10 * 1024 * 1024
     max_audio_seconds: int = 180
@@ -36,14 +37,26 @@ class Settings(BaseSettings):
             raise ValueError("Session and rate limits must be positive")
         if self.environment not in {"development", "test", "production"}:
             raise ValueError("Unknown environment")
-        if self.reputation_provider not in {"disabled", "google-safe-browsing"}:
+        if self.reputation_provider not in {"disabled", "google-safe-browsing", "google-web-risk"}:
             raise ValueError("Unknown reputation provider")
         if (
             self.reputation_provider == "google-safe-browsing"
             and not self.reputation_noncommercial_use
         ):
             raise ValueError("Google Safe Browsing requires noncommercial use acknowledgement")
+        if self.smtp_host:
+            if bool(self.smtp_user) != bool(self.smtp_password):
+                raise ValueError("Set both SMTP_USER and SMTP_PASSWORD or neither")
+            self.mail_from = str(TypeAdapter(EmailStr).validate_python(self.mail_from))
+        if self.reputation_api_key and (
+            not self.reputation_api_key.isascii()
+            or not self.reputation_api_key.isprintable()
+            or any(c.isspace() for c in self.reputation_api_key)
+        ):
+            raise ValueError("Invalid reputation key format")
         if self.environment == "production":
+            if self.reputation_provider != "disabled" and not self.reputation_api_key:
+                raise ValueError("Selected reputation provider requires an API key")
             if not self.database_url.startswith("postgresql"):
                 raise ValueError("Production requires PostgreSQL")
             if not self.smtp_host or not self.mail_from:

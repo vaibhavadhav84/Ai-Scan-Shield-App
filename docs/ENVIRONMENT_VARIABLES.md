@@ -14,9 +14,11 @@ positive session/rate limits, risk boundary ordering and required production DB/
 | MODEL_PATH | empty | Trusted local versioned joblib; empty uses rules |
 | SPEECH_MODEL_PATH | empty | Local faster-whisper directory; empty makes voice upload 503 |
 | MAX_AUDIO_BYTES / MAX_AUDIO_SECONDS | 10485760 / 180 | PCM WAV upload limits |
-| REPUTATION_PROVIDER / REPUTATION_API_KEY | disabled / empty | Disabled or google-safe-browsing |
-| SMTP_HOST / SMTP_PORT | empty / 587 | STARTTLS sending host |
+| REPUTATION_PROVIDER / REPUTATION_API_KEY | disabled / empty | disabled, google-web-risk or google-safe-browsing |
+| SMTP_HOST / SMTP_PORT | empty / 587 | Port 465 uses implicit TLS, other ports require STARTTLS |
 | SMTP_USER / SMTP_PASSWORD / MAIL_FROM | empty | Sending-only auth and approved sender |
+| MAIL_FROM_NAME | empty | Optional sender display name, up to 100 characters |
+| PHASE2_TEST_RECIPIENT | empty | Approved test inbox for the interactive mail check only |
 | POSTGRES_PASSWORD | example placeholder | Compose DB bootstrap, replace locally |
 | API_BASE_URL | http://10.0.2.2:8000/api/v1 | Flutter compile-time --dart-define, public API URL only |
 
