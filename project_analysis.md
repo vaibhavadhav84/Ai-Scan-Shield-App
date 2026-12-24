@@ -1,5 +1,13 @@
 # 🛡️ Scan Shield — Complete Project Analysis
 
+## Phase 2 · Provider integration
+
+The backend supports Google Web Risk and Safe Browsing with per-request consent, quota cooldown and lexical fallback. SMTP supports implicit TLS and STARTTLS. Local checks passed 75 backend and 65 Flutter tests. Gmail accepted both verification and reset messages. [Live reputation checks](docs/CREDENTIAL_SETUP.md) still need an approved Google API configuration.
+
+## Physical Android · 2026-12-23
+
+The RMX3785 on Android 15 passed four UI tests and an expanded integration journey covering all five channels through the app client. The regular app also passed secure session recovery, SMS share import, WAV upload, voice result and export chooser checks. [Device evidence and outstanding checks](docs/TESTING.md) distinguish synthetic speech from live microphone submission. The user confirmed manual passes for microphone recording submission, the native email file picker and physical iPhone testing.
+
 ## Spec review · 2026-12-22
 
 **Release status — Blocked.** The [acceptance criteria](docs/ACCEPTANCE_CRITERIA.md) require analyzer, build and device evidence. The current macOS run passed 63 Flutter tests after fixes. Flutter analysis is clean. All 59 backend tests passed. Android API 37 and iOS 27 virtual devices each passed five integration checks. Local speech, STARTTLS, PostgreSQL recovery and HTTPS checks passed. Physical devices, live providers and production infrastructure remain open.
@@ -30,7 +38,7 @@ graph TD
     B --> C["SQLite (local dev)\nPostgreSQL (production)"]
     B --> D["Rules Engine\n(detectors/rules.py)"]
     B --> E["Optional ML Model\n(scikit-learn logistic regression)"]
-    B --> F["Optional Providers\nGoogle Safe Browsing / SMTP / faster-whisper"]
+    B --> F["Optional Providers\nGoogle Web Risk or Safe Browsing / SMTP / faster-whisper"]
     E -.->|"disabled by default"| B
     F -.->|"requires keys/config"| B
 ```
@@ -97,7 +105,7 @@ graph TD
 | [`ml/inference.py`](backend/app/ml/inference.py) | Optional ML inference (versioned, hash-verified joblib) |
 | [`services/detection.py`](backend/app/services/detection.py) | Detection orchestrator |
 | [`services/mail.py`](backend/app/services/mail.py) | Email delivery (SMTP) |
-| [`services/providers.py`](backend/app/services/providers.py) | External reputation provider (Google Safe Browsing) |
+| [`services/providers.py`](backend/app/services/providers.py) | External reputation provider (Web Risk or Safe Browsing) |
 | [`services/storage.py`](backend/app/services/storage.py) | Temporary audio file handling |
 
 ### Backend Tests (`backend/tests/`)
@@ -150,7 +158,7 @@ lib/
 
 ### Platforms
 - **Android** — Primary target; debug APK built (`artifacts/android/scan-shield-debug.apk`)
-- **iOS** — Simulator build, UI and backend journey passed. Physical device and signing pending
+- **iOS** — Simulator build, UI and backend journey passed. User confirmed a physical iPhone pass. Signing remains pending
 - **Web** — Scaffolded; Chrome test runner was blocked
 
 ---
@@ -190,7 +198,7 @@ python ml/training/train.py --dataset ml/data/uci_sms.csv --provenance ml/data/u
 |---|---|
 | Authentication | Argon2-hashed opaque tokens, access/refresh rotation, revocation |
 | Input validation | Pydantic bounded schemas, middleware request size limits |
-| URL safety | URLs never fetched; optional Google Safe Browsing only |
+| URL safety | URLs never fetched; optional Google Web Risk or Safe Browsing |
 | Audio | PCM WAV only, max 10 MB/180s; validated before decode; deleted after processing |
 | Data isolation | All records are user-owned; admin role for reports only |
 | Logging | No raw scan content logged; secrets redacted at startup |
@@ -209,7 +217,7 @@ python ml/training/train.py --dataset ml/data/uci_sms.csv --provenance ml/data/u
 | SMS Scan | ✅ Tested | Rules + real-backend Android journey passed |
 | Email Scan | ✅ Tested | Metadata/import; device pending |
 | URL Scan | ✅ Tested | Rules; live reputation key not tested |
-| Voice Scan | ✅ Tested | Local synthetic WAV passed, physical microphone pending |
+| Voice Scan | ✅ Tested | Local synthetic WAV passed, manual microphone submission passed |
 | Call Details | 🟡 Implemented | Text engine reused |
 | Scan Results | ✅ Tested | Risk label/icon/contrast emulator passed |
 | History | ✅ Tested | API tests passed; device cache pending |
@@ -231,7 +239,7 @@ python ml/training/train.py --dataset ml/data/uci_sms.csv --provenance ml/data/u
 1. **Physical-device testing** — recording, secure storage, share/export, accessibility
 2. **Production infrastructure** — PostgreSQL, TLS, SMTP, backup/restore, hosting
 3. **Representative fraud datasets** — validate FP/FN, calibrate model before enabling
-4. **Speech inference** — test consented physical microphone input
+4. **Speech inference** — test interrupted recording and cleanup
 5. **Device notifications** — local push with permission/duplicate controls
 6. **Reputation adapter** — approved commercial provider with quota monitoring
 7. **Future (roadmap)** — Regional NLP, deepfake detection, live calls, browser extension, banking partners, federated learning
@@ -247,7 +255,7 @@ python ml/training/train.py --dataset ml/data/uci_sms.csv --provenance ml/data/u
 - Local speech model tested separately. No model bundled
 - No OS push notifications (in-app alert records only)
 - Local PostgreSQL and direct TLS tested. Hosting and Compose unverified
-- Physical iOS and Android acceptance pending
+- Device retest of startup recording cleanup pending
 
 ---
 

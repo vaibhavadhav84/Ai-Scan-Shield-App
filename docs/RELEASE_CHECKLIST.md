@@ -1,12 +1,16 @@
 # Release checklist
 - [x] Analyzer, 63 Flutter tests, Android debug APK, iOS simulator build and five integration checks per virtual platform passed
-- [ ] Real device end-to-end journeys, recording, secure storage, export and accessibility
+- [x] Physical Android client journey, secure storage recovery, share import, WAV scan and export chooser
+- [x] Manual passes confirmed by user for physical iPhone, microphone submission and native email picker
+- [ ] Retest startup cleanup after force-stop on device, interruption handling and accessibility
 - [x] Local PostgreSQL upgrade, downgrade, two concurrent accounts and cross-user read/delete denial
 - [ ] Production database migration rehearsal and load validation
 - [ ] HTTPS proxy configuration, trusted forwarding and redacted gateway logs
-- [ ] SMTP verification/reset receipt and credential rotation
+- [x] Local SMTP receipt, token replay rejection, mocked implicit TLS and quota fallback
+- [x] Gmail SMTP accepted verification and password reset messages over STARTTLS
+- [ ] Confirm recipient delivery and rotate test credentials
 - [x] Local synthetic voice transcription and transcript exclusion
-- [ ] Consented microphone cases and approved live reputation quota/failure handling
+- [ ] Approved live reputation quota/failure handling
 - [x] Pinned Python dependency audit found no known vulnerabilities on 2026-12-22. Repeat before deployment
 - [ ] Representative fraud dataset evaluation and calibration before accuracy claims
 - [x] Local encrypted PostgreSQL restore and manual retention purge

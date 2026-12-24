@@ -250,6 +250,7 @@ class _ResultState extends ConsumerState<ResultScreen> {
           ? 'Completed · possible threat match'
           : 'Completed · no known-threat match; safety is not guaranteed',
     'not_consented' => 'Not checked · permission was not given',
+    'rate_limited' => 'Unavailable · provider request limit reached',
     'unconfigured' => 'Unavailable · provider is not configured',
     'unavailable' => 'Unavailable · provider did not complete this check',
     'internal_destination_skipped' =>

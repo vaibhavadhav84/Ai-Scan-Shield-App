@@ -1,5 +1,6 @@
 import io
 import tempfile
+import time
 import wave
 from pathlib import Path
 
@@ -8,37 +9,75 @@ from fastapi import HTTPException
 
 from app.core.config import settings
 
+_THREATS = ("MALWARE", "SOCIAL_ENGINEERING")
+# One cooldown per provider per worker. Never cache submitted URLs or API keys.
+_cooldowns: dict[str, float] = {}
+
+
+def _listed(data, web_risk):
+    if data == {}:
+        return False
+    if not isinstance(data, dict) or "error" in data:
+        raise ValueError("Invalid provider response")
+    if web_risk:
+        threat = data.get("threat")
+        if not isinstance(threat, dict):
+            raise ValueError("Missing threat")
+        types = threat.get("threatTypes")
+        if not isinstance(types, list) or not types or not all(t in _THREATS for t in types):
+            raise ValueError("Invalid threat types")
+        return True
+    matches = data.get("matches")
+    if not isinstance(matches, list) or not all(
+        isinstance(match, dict) and match.get("threatType") in _THREATS for match in matches
+    ):
+        raise ValueError("Invalid threat matches")
+    return bool(matches)
+
 
 def reputation(url):
     cfg = settings()
-    if cfg.reputation_provider == "disabled" or not cfg.reputation_api_key:
+    provider = cfg.reputation_provider
+    if provider == "disabled" or not cfg.reputation_api_key:
         return {"status": "unconfigured", "listed": None}
+    if _cooldowns.get(provider, 0) > time.monotonic():
+        return {"status": "rate_limited", "listed": None}
+    web_risk = provider == "google-web-risk"
+    options = {
+        "headers": {"X-Goog-Api-Key": cfg.reputation_api_key},
+        "timeout": 5,
+        "follow_redirects": False,
+        "trust_env": False,
+    }
     try:
-        # Fixed HTTPS provider endpoint; never fetch the submitted destination.
-        response = httpx.post(
-            "https://safebrowsing.googleapis.com/v4/threatMatches:find",
-            params={"key": cfg.reputation_api_key},
-            timeout=5,
-            json={
-                "client": {"clientId": "scan-shield", "clientVersion": "0.1"},
-                "threatInfo": {
-                    "threatTypes": ["MALWARE", "SOCIAL_ENGINEERING"],
-                    "platformTypes": ["ANY_PLATFORM"],
-                    "threatEntryTypes": ["URL"],
-                    "threatEntries": [{"url": url}],
+        # Fixed Google endpoints. The submitted destination is data only.
+        if web_risk:
+            response = httpx.get(
+                "https://webrisk.googleapis.com/v1/uris:search",
+                params={"threatTypes": list(_THREATS), "uri": url},
+                **options,
+            )
+        else:
+            response = httpx.post(
+                "https://safebrowsing.googleapis.com/v4/threatMatches:find",
+                json={
+                    "client": {"clientId": "scan-shield", "clientVersion": "0.1"},
+                    "threatInfo": {
+                        "threatTypes": list(_THREATS),
+                        "platformTypes": ["ANY_PLATFORM"],
+                        "threatEntryTypes": ["URL"],
+                        "threatEntries": [{"url": url}],
+                    },
                 },
-            },
-        )
+                **options,
+            )
+        if response.status_code == 429:
+            retry = response.headers.get("retry-after", "")
+            seconds = int(retry) if len(retry) <= 8 and retry.isdecimal() else 60
+            _cooldowns[provider] = time.monotonic() + min(max(seconds, 1), 3600)
+            return {"status": "rate_limited", "listed": None}
         response.raise_for_status()
-        data = response.json()
-        if not isinstance(data, dict) or (data and "matches" not in data):
-            return {"status": "unavailable", "listed": None}
-        matches = data.get("matches", [])
-        if not isinstance(matches, list) or not all(
-            isinstance(match, dict) and match.get("threatType") for match in matches
-        ):
-            return {"status": "unavailable", "listed": None}
-        return {"status": "available", "listed": bool(matches)}
+        return {"status": "available", "listed": _listed(response.json(), web_risk)}
     except (httpx.HTTPError, ValueError):
         return {"status": "unavailable", "listed": None}
 

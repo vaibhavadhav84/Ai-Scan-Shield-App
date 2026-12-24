@@ -1,3 +1,48 @@
+# Phase 2 provider checks · 2026-12-23
+
+- From backend, `../.venv/bin/python -m pytest -q` passed 75 tests with one existing SciPy optimizer warning. Ruff lint and formatting passed on 44 Python files.
+- Local STARTTLS delivery to an in-memory aiosmtpd sink passed verification, reset, replay rejection and new-password login through the provider checker. Implicit TLS, SMTP failure privacy and Google response handling used mocks. That local run sent no external messages.
+- From mobile, `flutter analyze --no-pub` was clean and `flutter test --no-pub --reporter expanded` passed 65 tests, including the quota message and default-off consent. The debug application built with `flutter build apk --debug --no-pub`.
+- From backend, `python -m app.provider_check` now detects SMTP configuration. Google Web Risk is selected locally. No API key was present at preflight, so the lookup stopped before contacting Google. The 29 tests in test_provider_contracts.py and test_hardening.py passed. With outbound HTTP mocked, a no-consent scan returned not_consented and a consented scan without a key returned unconfigured. Both disclosed lexical fallback with zero outbound requests. See [provider setup](CREDENTIAL_SETUP.md).
+
+## Gmail STARTTLS follow-up
+
+Gmail accepted one verification message and one password reset message through authenticated SMTP on port 587. The checker ran against a temporary SQLite database with the real mail adapter. Generated tokens were passed in memory to the confirmation endpoints. Both replay attempts failed as expected, and login with the new password succeeded. Recipient receipt remains unconfirmed. No credentials, codes or mailbox identifiers are included in these records.
+
+# Manual follow-up · 2026-12-23
+
+The user confirmed manual passes for microphone recording submission, the native email file picker and physical iPhone testing. These results are separate from the automated run below. The iPhone model, OS and build were unspecified. The startup cleanup fix still needs an on-device retest.
+
+# Physical Android verification · 2026-12-23
+
+RMX3785 on Android 15 (API 35) connected by USB. The host used a separate SQLite database migrated with Alembic, a loopback development API, local speech inference and disabled SMTP and URL reputation. No physical iPhone was visible.
+
+From mobile, with an unlocked phone and a clean Scan Shield installation, run against a disposable API only.
+
+```sh
+adb -d reverse tcp:18123 tcp:18123
+flutter test --no-pub -d "$(adb -d get-serialno)" --dart-define=API_BASE_URL=http://127.0.0.1:18123/api/v1 --reporter expanded integration_test/ui_test.dart integration_test/backend_journey_test.dart
+flutter build apk --debug --no-pub --target-platform android-arm64 --dart-define=API_BASE_URL=http://127.0.0.1:18123/api/v1
+```
+
+- All five integration tests passed. Four cover error wording, onboarding to sign-in, risk label contrast and pre-login help. The fifth invokes the real Flutter API client, secure storage and backend.
+- The expanded journey registered a disposable account, signed in, restored credentials through a fresh API instance, checked high-risk SMS, history, alerts and read state, feedback, reporting and JSON export. It deleted the SMS, uploaded a synthetic EML and submitted a URL, call description and voice transcript. Scan history contained four entries and excluded the test transcript. Account deletion and secure credential clearing passed. Database counts for users, scans, reports and alerts returned to zero before hands-on testing.
+- These client calls exercise API behavior separately from the Android file picker, microphone and share sheets. Existing account data must never be used as a fixture. The test now checks for a saved session before registering.
+- The regular arm64 debug app installed and signed in over USB. Flutter analysis was clean, formatting passed and all 63 local Flutter tests passed.
+
+## Hands-on checks
+
+- The app restored the signed-in session after force-stop and relaunch. A synthetic Android ACTION_SEND text intent populated the SMS draft. Tapping Analyze message displayed a Safe result. Profile export opened Android’s chooser and the test dismissed it without choosing a recipient.
+- Android granted microphone permission. The user reported playback and the recording-ready controls appeared. The backend had no matching upload before switching to the synthetic file, so this run did not verify microphone clip submission.
+- The Android picker selected the synthetic PCM WAV, the local speech endpoint returned 201, and the app showed a High Risk voice result. The saved scan had no transcript field. This checks the processing path for one synthetic example.
+- The debug APK uses USB forwarding. To repeat, keep the local API on port 18123, leave the phone unlocked and approve Scan Shield installation prompts. Remove the test mapping afterward with `adb -d reverse --remove tcp:18123`.
+
+## Closeout
+
+The phone locked before the native email picker was verified. The automated EML multipart test passed. A forced stop left one temporary WAV in the app cache. Startup now removes matching orphan files on Android and iOS. The regression suite passed 64 tests after the fix, analysis was clean and the arm64 debug APK rebuilt. The update was stopped before device verification. The five physical tests above preceded this fix.
+
+Removed the two Downloads fixtures and the temporary app recording, with zero matching recordings remaining. Deleted the hands-on account, verified HTTP 401 for the revoked session and confirmed zero users, scans, alerts, feedback and reports. Removed the USB mapping and stopped the disposable API. The installed test app requires a new backend connection and sign-in.
+
 # Candidate verification · 2026-12-22
 
 macOS arm64, Python 3.12.16, PostgreSQL 18.4, Flutter 3.50.3 stable. The October results below are historical.

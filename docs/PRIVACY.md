@@ -13,6 +13,8 @@ edited by this API; define encrypted backup expiry and deletion reconciliation a
 API exports include profile, scans, feedback, reports and alerts, excluding password/token hashes.
 Metadata cache is local SQLite for Android/iOS; sensitive tokens use OS secure storage.
 Uploaded audio leaves device for backend-local transcription, then temporary files are deleted.
-External reputation receives a URL only when configured; owner must disclose provider processing.
+With explicit consent and a configured provider, Google Safe Browsing or Google Web Risk receives the canonical URL including query parameters. User information and fragments are removed. Web Risk uses a GET query, so keep outbound request URLs out of proxy and tracing logs. Local checks exclude known private forms without resolving hostnames.
 Never train on private submissions automatically. Draft privacy text in Help requires owner
 approval, deployment identity, region, contact channel and retention/legal review before release.
+
+A forced stop can interrupt disposal of a local recording. On the next Android or iOS startup, the client removes timestamped Scan Shield WAV files from the top level of its temporary directory before opening the app. This does not guarantee deletion while the app remains stopped.

@@ -28,3 +28,9 @@ credentials, payment, impersonation, investment, other. Moderation: reviewed/dis
 Registration password minimum 12; login max 128. Reset accepts token plus new password.
 Development registration may return development_token; production sends only via SMTP.
 Reset never exposes tokens to unauthenticated callers. No automatic URL opening endpoint exists.
+
+### Provider outcomes
+
+URL reputation defaults to off. A consented request can return an available result with a boolean listed value. An unavailable, unconfigured, rate_limited, not_consented or internal_destination_skipped result has a null listed value and lexical-only limitations. HTTP 429 starts a per-worker cooldown per provider. Numeric Retry-After seconds are clamped to 1–3600 and other values default to 60. No URL is cached. Configure provider-side spending limits separately.
+
+Verification resend and password reset requests use the same response for eligible and unknown addresses even if SMTP fails. A response is not proof of delivery. The server records only a generic SMTP failure event.

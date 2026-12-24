@@ -9,7 +9,7 @@
 5. Add device local notifications with permission/duplicate controls; push only with consent
    and a selected service. Expand device validation of implemented Android share import,
    optional feedback comments and metadata-cache lifecycle.
-6. Add approved commercial reputation adapter if needed, monitored quota and provider evidence.
+6. Verify the approved live reputation provider, quota monitoring and actual delivery evidence.
 7. Regional NLP (language datasets), deepfakes (validated models), live calls (supported legal
    device APIs), browser extensions (separate permissions), banking (authorized partners),
    enterprise (tenant authorization), crowd intelligence (moderation), federated learning

@@ -64,7 +64,9 @@ def detect(request):
         limits.append("Model signal is uncalibrated and is not a probability of fraud.")
     if request.channel == "url":
         limits.append("No DNS, certificate, redirect or domain-age checks were performed.")
-        if provider["status"] != "available":
+        if provider["status"] == "rate_limited":
+            limits.append("Reputation request limit reached. Only lexical analysis was performed.")
+        elif provider["status"] != "available":
             limits.append(
                 "Reputation service is not available; only lexical analysis was performed."
             )

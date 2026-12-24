@@ -658,7 +658,7 @@ class _ScanState extends ConsumerState<ScanScreen> with WidgetsBindingObserver {
                 : (v) => setState(() => useReputation = v!),
             title: const Text('Include external reputation check'),
             subtitle: const Text(
-              'Optional. If configured, send this URL to Google Safe Browsing. Its results can miss threats or flag safe links.',
+              'Optional. Send the URL, including query parameters, to Google Safe Browsing or Google Web Risk if configured. Results can miss threats or flag safe links.',
             ),
           ),
         ),

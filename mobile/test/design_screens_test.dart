@@ -438,6 +438,21 @@ void registerDesignTests({DesignCapture? capture}) {
     );
   });
 
+  testWidgets('reputation quota does not imply a clean result', (tester) async {
+    final scan = designScan(risk: 'Safe');
+    scan['reputation'] = {'status': 'rate_limited', 'listed': null};
+    await mountDesign(
+      tester,
+      ResultScreen(id: scan['id'], result: scan),
+      scaffold: false,
+    );
+    expect(
+      find.text('Unavailable · provider request limit reached'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('no known-threat match'), findsNothing);
+  });
+
   for (final risk in ['Safe', 'Suspicious', 'High Risk']) {
     testWidgets('design $risk result communicates score advice and limits', (
       tester,
